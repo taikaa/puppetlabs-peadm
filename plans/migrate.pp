@@ -17,9 +17,6 @@
 #   specified, PEAdm will attempt to download PE installation media from its
 #   standard public source. Passed through to peadm::install and, when
 #   $upgrade_version is given, to peadm::upgrade.
-# @param pe_conf_data
-#   Config data to plant into pe.conf on the new hosts when it is generated.
-#   Passed through to peadm::install.
 # @param stagingdir
 #   Directory on the Bolt host where the installer tarball will be cached if
 #   download_mode is 'bolthost'. An already-present tarball at this path is
@@ -42,12 +39,6 @@
 #   The service address used by agents to connect to compilers, or the Puppet
 #   service. Typically this is a load balancer. Passed through to peadm::install
 #   and peadm::upgrade.
-# @param r10k_known_hosts
-#   Puppet Enterprise 2023.3+ requires host key verification for the
-#   r10k_remote host when using ssh. You must provide $r10k_known_hosts
-#   information in the form of an array of hashes with 'name', 'type' and 'key'
-#   information for hostname, key-type and public key. Passed through to
-#   peadm::install and peadm::upgrade.
 # @param begin_at_step
 #   The step where the plan should start. If not set, it will start at the
 #   beginning. Used to resume a previously failed migration without
@@ -67,13 +58,11 @@ plan peadm::migrate (
   Optional[Peadm::SingleTargetSpec] $primary_postgresql_host = undef,
   Optional[Peadm::SingleTargetSpec] $replica_postgresql_host = undef,
   Optional[Stdlib::HTTPSUrl] $pe_installer_source = undef,
-  Optional[Hash] $pe_conf_data = {},
   String $stagingdir = '/tmp',
   String $uploaddir = '/tmp',
   Peadm::Download_mode $download_mode = 'bolthost',
   Optional[Array[String]] $dns_alt_names = undef,
   Optional[String] $compiler_pool_address = undef,
-  Optional[Peadm::Known_hosts] $r10k_known_hosts = undef,
   Optional[Peadm::MigrateSteps] $begin_at_step = undef,
   Optional[String] $existing_backup_path = undef,
 ) {
@@ -89,7 +78,6 @@ plan peadm::migrate (
     'download_mode' => $download_mode,
     'dns_alt_names' => $dns_alt_names,
     'compiler_pool_address' => $compiler_pool_address,
-    'r10k_known_hosts' => $r10k_known_hosts,
     'begin_at_step' => $begin_at_step,
     'existing_backup_path' => $existing_backup_path,
   })
@@ -171,12 +159,10 @@ plan peadm::migrate (
         code_manager_auto_configure => true,
         download_mode               => $download_mode,
         pe_installer_source         => $pe_installer_source,
-        pe_conf_data                => $pe_conf_data,
         stagingdir                  => $stagingdir,
         uploaddir                   => $uploaddir,
         dns_alt_names               => $dns_alt_names,
         compiler_pool_address       => $compiler_pool_address,
-        r10k_known_hosts            => $r10k_known_hosts,
         version                     => $old_pe_conf['pe_version'],
     })
   }
@@ -274,7 +260,6 @@ plan peadm::migrate (
           primary_postgresql_host     => $primary_postgresql_host,
           replica_postgresql_host     => $replica_postgresql_host,
           compiler_pool_address       => $compiler_pool_address,
-          r10k_known_hosts            => $r10k_known_hosts,
       })
     }
   }
