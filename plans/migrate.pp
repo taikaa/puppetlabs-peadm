@@ -95,7 +95,7 @@ plan peadm::migrate (
   })
 
   if $begin_at_step and $begin_at_step != 'backup' and $existing_backup_path == undef {
-    fail_plan("begin_at_step '${begin_at_step}' requires the 'existing_backup_path' parameter, because the 'backup' step (which produces the uploaded backup tarball path) will be skipped. Supply the remote path to the previously-uploaded backup tarball on ${new_primary_host}.")
+    fail_plan("begin_at_step '${begin_at_step}' requires 'existing_backup_path', because the 'backup' step (which produces the uploaded backup tarball path) will be skipped. Supply the remote path to the previously-uploaded backup tarball on ${new_primary_host}.") # lint:ignore:140chars
   }
 
   # pre-migration checks
